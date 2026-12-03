@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ResolveAI | Backend Service</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #1e293b;
+            padding: 35px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            color: #a5b4fc;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .status {
+            display: inline-block;
+            background: #064e3b;
+            color: #a7f3d0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            background: #111827;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .information {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        a {
+            color: #a5b4fc;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="container">
+
+        <span class="status">
+            Backend Online
+        </span>
+
+        <h1>ResolveAI Backend Service</h1>
+
+        <p>
+            Hello, World! The Python Flask backend is
+            successfully serving an HTML webpage.
+        </p>
+
+        <img
+            src="{{ url_for('static', filename='image.jpg') }}"
+            alt="ResolveAI project banner"
+        >
+
+        <section class="information">
+
+            <h2>System Information</h2>
+
+            <p>Framework: Python Flask</p>
+            <p>Service: ResolveAI Backend</p>
+            <p>Internal Port: 5000</p>
+            <p>Instance: {{ instance }}</p>
+
+        </section>
+
+        <footer>
+            MSIT 3404 - DevOps | Clark University | 2026
+        </footer>
+
+    </main>
+
+</body>
+</html>

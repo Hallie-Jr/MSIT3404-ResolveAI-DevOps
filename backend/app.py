@@ -1,0 +1,276 @@
+"""
+ResolveAI Backend API
+MSIT 3404 - DevOps Project
+"""
+
+import os
+import socket
+
+from datetime import datetime, timezone
+
+from flask import (
+    Flask,
+    jsonify,
+    render_template,
+    request
+)
+
+from flask_cors import CORS
+
+from analysis import generate_analysis
+
+
+# Create the Flask application
+
+app = Flask(__name__)
+
+
+# Application configuration
+
+APP_VERSION = "1.0.0"
+
+INSTANCE_NAME = socket.gethostname()
+
+app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
+
+
+# Allow local frontend development requests
+
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://127.0.0.1:5500",
+                "http://localhost:5500"
+            ]
+        }
+    }
+)
+
+
+# Allowed incident categories
+
+ALLOWED_CATEGORIES = {
+    "Workplace",
+    "Academic",
+    "Communication",
+    "Relationship",
+    "Personal",
+    "Technical",
+    "Other"
+}
+
+
+# Allowed severity levels
+
+ALLOWED_SEVERITIES = {
+    "Low",
+    "Medium",
+    "High"
+}
+
+
+# Required input fields and character limits
+
+FIELD_LIMITS = {
+    "title": 100,
+    "category": 50,
+    "severity": 20,
+    "whatHappened": 3000,
+    "reaction": 3000,
+    "cause": 3000
+}
+
+
+# Generate a consistent API error response
+
+def error_response(message, status_code):
+
+    return jsonify({
+        "status": "error",
+        "message": message
+    }), status_code
+
+
+# Validate incident data
+
+def validate_incident(data):
+
+    if not isinstance(data, dict):
+        return None, "A JSON object is required."
+
+    cleaned_data = {}
+
+    for field, limit in FIELD_LIMITS.items():
+
+        value = data.get(field)
+
+        if not isinstance(value, str):
+            return None, f"{field} must be text."
+
+        value = value.strip()
+
+        if not value:
+            return None, f"{field} is required."
+
+        if len(value) > limit:
+            return None, (
+                f"{field} must not exceed "
+                f"{limit} characters."
+            )
+
+        cleaned_data[field] = value
+
+    if cleaned_data["category"] not in ALLOWED_CATEGORIES:
+        return None, "Invalid incident category."
+
+    if cleaned_data["severity"] not in ALLOWED_SEVERITIES:
+        return None, "Invalid severity level."
+
+    return cleaned_data, None
+
+
+# ==========================================
+# BACKEND HOMEPAGE AND JPG IMAGE
+# ==========================================
+
+@app.get("/")
+@app.get("/image")
+def home():
+
+    return render_template(
+        "backend.html",
+        instance=INSTANCE_NAME
+    )
+
+
+# ==========================================
+# HEALTH CHECK ENDPOINT
+# ==========================================
+
+@app.get("/api/health")
+def health():
+
+    return jsonify({
+        "status": "healthy",
+        "service": "resolveai-backend",
+        "version": APP_VERSION,
+        "instance": INSTANCE_NAME,
+        "timestamp": datetime.now(
+            timezone.utc
+        ).isoformat()
+    })
+
+
+# ==========================================
+# APPLICATION INFORMATION ENDPOINT
+# ==========================================
+
+@app.get("/api/info")
+def info():
+
+    return jsonify({
+        "application": "ResolveAI",
+        "service": "backend",
+        "framework": "Flask",
+        "version": APP_VERSION,
+        "analysis_mode": "backend-rules",
+        "ai_enabled": False,
+        "database_enabled": False,
+        "instance": INSTANCE_NAME,
+        "endpoints": [
+            "GET /",
+            "GET /image",
+            "GET /api/health",
+            "GET /api/info",
+            "POST /api/analyze"
+        ]
+    })
+
+
+# ==========================================
+# INCIDENT ANALYSIS ENDPOINT
+# ==========================================
+
+@app.post("/api/analyze")
+def analyze():
+
+    # Confirm the request contains JSON
+
+    if not request.is_json:
+        return error_response(
+            "Content-Type must be application/json.",
+            415
+        )
+
+    # Read the submitted information
+
+    data = request.get_json(silent=True)
+
+    # Validate the information
+
+    incident, error = validate_incident(data)
+
+    if error:
+        return error_response(error, 400)
+
+    # Generate the demonstration analysis
+
+    analysis = generate_analysis(incident)
+
+    # Return the structured result
+
+    return jsonify({
+        "status": "success",
+        "mode": "backend-rules",
+        "instance": INSTANCE_NAME,
+        "timestamp": datetime.now(
+            timezone.utc
+        ).isoformat(),
+        "analysis": analysis
+    })
+
+
+# ==========================================
+# ERROR HANDLING
+# ==========================================
+
+@app.errorhandler(413)
+def request_too_large(error):
+
+    return error_response(
+        "The submitted request is too large.",
+        413
+    )
+
+
+@app.errorhandler(404)
+def not_found(error):
+
+    return error_response(
+        "The requested endpoint was not found.",
+        404
+    )
+
+
+@app.errorhandler(405)
+def method_not_allowed(error):
+
+    return error_response(
+        "This HTTP method is not allowed.",
+        405
+    )
+
+
+# ==========================================
+# START APPLICATION
+# ==========================================
+
+if __name__ == "__main__":
+
+    app.run(
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=5000,
+        debug=False
+    )

@@ -1,0 +1,359 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="ResolveAI intelligent problem tracking system">
+
+    <title>ResolveAI | Incident Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="logo">R</div>
+
+            <div>
+                <h2>ResolveAI</h2>
+                <p>Intelligent Resolution</p>
+            </div>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav aria-label="Main navigation">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#new-incident">New Incident</a>
+            <a href="#history">Incident History</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#about">About ResolveAI</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Clark University</p>
+            <small>MSIT 3404 | DevOps Project</small>
+        </div>
+
+    </aside>
+
+    <!-- Main application -->
+    <main class="main-content" id="dashboard">
+
+        <!-- Top navigation -->
+        <header class="topbar">
+
+            <div>
+                <h1>Incident Dashboard</h1>
+                <p>Reflect. Learn. Resolve. Improve.</p>
+            </div>
+
+            <button id="theme-toggle"
+                    class="secondary-button"
+                    type="button"
+                    aria-pressed="false">
+                Dark Mode
+            </button>
+
+        </header>
+
+        <!-- Welcome banner -->
+        <section class="hero">
+
+            <span class="eyebrow">
+                INTELLIGENT PROBLEM MANAGEMENT
+            </span>
+
+            <h2>Turn challenges into opportunities.</h2>
+
+            <p>
+                Understand your experiences, evaluate your
+                responses, and discover better ways forward.
+            </p>
+
+            <a href="#new-incident" class="hero-button">
+                + Report an Incident
+            </a>
+
+        </section>
+
+        <!-- Dashboard statistics -->
+        <section class="stats-grid"
+                 aria-label="Incident statistics">
+
+            <article class="stat-card">
+                <span class="stat-icon purple">01</span>
+                <p>Total Incidents</p>
+                <h2 id="total-incidents">0</h2>
+                <small>All recorded incidents</small>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon green">02</span>
+                <p>Reviewed Incidents</p>
+                <h2 id="reviewed-incidents">0</h2>
+                <small>Demonstration reviews</small>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon red">03</span>
+                <p>High Severity</p>
+                <h2 id="high-severity">0</h2>
+                <small>Incidents requiring attention</small>
+            </article>
+
+        </section>
+
+        <!-- Incident reporting and analysis -->
+        <div class="workspace">
+
+            <section class="panel" id="new-incident">
+
+                <span class="section-label">INCIDENT REPORTING</span>
+
+                <h2>Report a New Incident</h2>
+
+                <p class="muted">
+                    Describe the situation as clearly as possible.
+                    Avoid including confidential information.
+                </p>
+
+                <form id="incident-form">
+
+                    <label for="incident-title">
+                        Incident Title
+                    </label>
+
+                    <input
+                        id="incident-title"
+                        type="text"
+                        placeholder="Give the incident a short title"
+                        maxlength="100"
+                        required
+                    >
+
+                    <div class="form-grid">
+
+                        <div>
+                            <label for="category">Category</label>
+
+                            <select id="category" required>
+                                <option value="">Select category</option>
+                                <option>Workplace</option>
+                                <option>Academic</option>
+                                <option>Communication</option>
+                                <option>Relationship</option>
+                                <option>Personal</option>
+                                <option>Technical</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="severity">Severity</label>
+
+                            <select id="severity" required>
+                                <option value="">Select severity</option>
+                                <option>Low</option>
+                                <option>Medium</option>
+                                <option>High</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <label for="what-happened">
+                        1. What happened?
+                    </label>
+
+                    <textarea
+                        id="what-happened"
+                        rows="4"
+                        maxlength="3000"
+                        placeholder="Describe what happened..."
+                        required
+                    ></textarea>
+
+                    <label for="reaction">
+                        2. How did you react?
+                    </label>
+
+                    <textarea
+                        id="reaction"
+                        rows="4"
+                        maxlength="3000"
+                        placeholder="Describe your actions, emotions or response..."
+                        required
+                    ></textarea>
+
+                    <label for="cause">
+                        3. What caused the problem?
+                    </label>
+
+                    <textarea
+                        id="cause"
+                        rows="4"
+                        maxlength="3000"
+                        placeholder="Describe the possible contributing factors..."
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="primary-button">
+                        Save &amp; Preview Analysis
+                    </button>
+
+                    <button type="reset" class="secondary-button">
+                        Clear Form
+                    </button>
+
+                    <p id="form-status"
+                       role="status"
+                       aria-live="polite"></p>
+
+                </form>
+
+            </section>
+
+            <!-- Analysis panel -->
+            <section class="panel" id="analysis-panel">
+
+                <span class="section-label">RESOLUTION INTELLIGENCE</span>
+
+                <h2>Incident Analysis</h2>
+
+                <div class="demo-notice">
+                    Demonstration Mode — AI integration is not yet connected.
+                </div>
+
+                <div id="empty-analysis" class="empty-state">
+
+                    <div class="empty-icon">✦</div>
+
+                    <h3>Ready to analyze</h3>
+
+                    <p>
+                        Complete the incident form to generate
+                        a preliminary demonstration review.
+                    </p>
+
+                </div>
+
+                <div id="analysis-result" hidden>
+
+                    <article class="analysis-item">
+                        <h3>Incident Summary</h3>
+                        <p id="result-summary"></p>
+                    </article>
+
+                    <article class="analysis-item">
+                        <h3>Response Assessment</h3>
+                        <p id="result-reaction"></p>
+                    </article>
+
+                    <article class="analysis-item">
+                        <h3>Reported Root Cause</h3>
+                        <p id="result-cause"></p>
+                    </article>
+
+                    <article class="analysis-item">
+                        <h3>Alternative Response</h3>
+                        <p id="result-recommendation"></p>
+                    </article>
+
+                    <article class="analysis-item">
+                        <h3>Prevention Strategy</h3>
+                        <p id="result-prevention"></p>
+                    </article>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Incident history -->
+        <section class="panel full-panel" id="history">
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-label">RECORDS</span>
+                    <h2>Incident History</h2>
+                </div>
+
+                <button id="clear-history"
+                        class="danger-button"
+                        type="button">
+                    Clear History
+                </button>
+
+            </div>
+
+            <p class="muted">
+                Incidents are currently stored in this browser only.
+                Use fictional examples during development.
+            </p>
+
+            <div id="incident-list"></div>
+
+        </section>
+
+        <!-- Analytics -->
+        <section class="panel full-panel" id="analytics">
+
+            <span class="section-label">INSIGHTS</span>
+
+            <h2>Incident Analytics</h2>
+
+            <p class="muted">
+                Distribution of incidents by category.
+            </p>
+
+            <div id="category-chart"></div>
+
+        </section>
+
+        <!-- About section -->
+        <section class="panel full-panel" id="about">
+
+            <span class="section-label">PROJECT INFORMATION</span>
+
+            <h2>About ResolveAI</h2>
+
+            <p class="muted">
+                ResolveAI is an academic DevOps project designed
+                to demonstrate interactive web development,
+                intelligent problem analysis, containerization,
+                and Kubernetes orchestration.
+            </p>
+
+            <div class="technology-tags">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+                <span>Flask - Planned</span>
+                <span>Docker - Planned</span>
+                <span>Kubernetes - Planned</span>
+                <span>AI - Planned</span>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            ResolveAI | MSIT 3404 | Clark University | 2026
+        </footer>
+
+    </main>
+
+</body>
+</html>
