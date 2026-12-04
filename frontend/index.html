@@ -102,7 +102,7 @@
                 <span class="stat-icon green">02</span>
                 <p>Reviewed Incidents</p>
                 <h2 id="reviewed-incidents">0</h2>
-                <small>Demonstration reviews</small>
+                <small>All completed reviews</small>
             </article>
 
             <article class="stat-card">
@@ -110,6 +110,13 @@
                 <p>High Severity</p>
                 <h2 id="high-severity">0</h2>
                 <small>Incidents requiring attention</small>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon purple">04</span>
+                <p>AI-Analyzed Incidents</p>
+                <h2 id="ai-analyzed-incidents">0</h2>
+                <small>Generated using OpenAI</small>
             </article>
 
         </section>
@@ -123,10 +130,14 @@
 
                 <h2>Report a New Incident</h2>
 
-                <p class="muted">
-                    Describe the situation as clearly as possible.
-                    Avoid including confidential information.
-                </p>
+<p class="muted">
+    Describe your experience clearly. ResolveAI may
+    send submitted incident information to OpenAI
+    when AI is enabled.
+    Use fictional or anonymized information only.
+    Do not include confidential or identifying details.
+</p>
+
 
                 <form id="incident-form">
 
@@ -208,9 +219,11 @@
                         required
                     ></textarea>
 
-                    <button type="submit" class="primary-button">
-                        Save &amp; Preview Analysis
-                    </button>
+                    <button type="submit"
+        id="analyze-button"
+        class="primary-button">
+    Analyze Incident
+</button>
 
                     <button type="reset" class="secondary-button">
                         Clear Form
@@ -231,9 +244,42 @@
 
                 <h2>Incident Analysis</h2>
 
-                <div class="demo-notice">
-                    Demonstration Mode — AI integration is not yet connected.
-                </div>
+                <p id="backend-status"
+                   class="muted"
+                   role="status"
+                   aria-live="polite">
+                    Checking backend connection...
+                </p>
+
+                <p id="ai-service-status"
+                   class="muted"
+                   role="status"
+                   aria-live="polite">
+                    Checking AI configuration...
+                </p>
+
+                <div class="demo-notice" id="analysis-mode">
+    Checking analysis configuration...
+</div>
+<div id="ai-loading"
+     class="ai-loading"
+     role="status"
+     hidden>
+
+    <div class="ai-spinner"></div>
+
+    <h3>Analyzing your incident</h3>
+
+    <p>
+        ResolveAI is reviewing the situation and
+        preparing constructive recommendations.
+    </p>
+
+    <small>
+        Please keep this page open.
+    </small>
+
+</div>
 
                 <div id="empty-analysis" class="empty-state">
 
@@ -261,19 +307,66 @@
                     </article>
 
                     <article class="analysis-item">
-                        <h3>Reported Root Cause</h3>
+                        <h3>Potential Contributing Factors</h3>
                         <p id="result-cause"></p>
                     </article>
 
                     <article class="analysis-item">
-                        <h3>Alternative Response</h3>
+                        <h3>Alternative Responses</h3>
                         <p id="result-recommendation"></p>
                     </article>
 
                     <article class="analysis-item">
-                        <h3>Prevention Strategy</h3>
+                        <h3>Prevention Strategies</h3>
                         <p id="result-prevention"></p>
                     </article>
+              <article class="analysis-item action-plan-panel">
+
+    <h3>Personalized Action Plan</h3>
+
+    <p class="muted">
+        Practical steps to consider moving forward.
+    </p>
+
+    <ol id="result-action-plan"></ol>
+
+</article>
+
+<div id="analysis-warning"
+     class="analysis-warning"
+     role="status"
+     hidden>
+</div>
+
+<div class="analysis-metadata">
+
+    <div>
+        <span>Analysis Source</span>
+        <strong id="result-model">Not available</strong>
+    </div>
+
+    <div>
+        <span>Processing Time</span>
+        <strong id="result-processing-time">
+            Not recorded
+        </strong>
+    </div>
+
+    <div>
+        <span>Backend Instance</span>
+        <strong id="result-instance">
+            Not available
+        </strong>
+    </div>
+
+</div>
+
+<p class="analysis-disclaimer">
+    AI-generated recommendations may be incomplete
+    or inaccurate. Use your judgment and seek
+    appropriate professional assistance when needed.
+</p>
+
 
                 </div>
 

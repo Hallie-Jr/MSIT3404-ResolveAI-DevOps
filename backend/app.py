@@ -17,7 +17,12 @@ from flask import (
 
 from flask_cors import CORS
 
-from analysis import generate_analysis
+from ai_engine import (
+    analyze_incident,
+    ai_configured,
+    get_model,
+    AnalysisRefused
+)
 
 
 # Create the Flask application
@@ -27,7 +32,7 @@ app = Flask(__name__)
 
 # Application configuration
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.0.0"
 
 INSTANCE_NAME = socket.gethostname()
 
@@ -170,15 +175,30 @@ def health():
 @app.get("/api/info")
 def info():
 
+    configured = ai_configured()
+
     return jsonify({
         "application": "ResolveAI",
         "service": "backend",
         "framework": "Flask",
         "version": APP_VERSION,
-        "analysis_mode": "backend-rules",
-        "ai_enabled": False,
+
+        "analysis_mode": (
+            "openai" if configured
+            else "backend-rules"
+        ),
+
+        "ai_enabled": configured,
+
+        "ai_model": (
+            get_model() if configured
+            else None
+        ),
+
         "database_enabled": False,
+
         "instance": INSTANCE_NAME,
+
         "endpoints": [
             "GET /",
             "GET /image",
@@ -196,40 +216,70 @@ def info():
 @app.post("/api/analyze")
 def analyze():
 
-    # Confirm the request contains JSON
-
     if not request.is_json:
+
         return error_response(
             "Content-Type must be application/json.",
             415
         )
 
-    # Read the submitted information
-
     data = request.get_json(silent=True)
-
-    # Validate the information
 
     incident, error = validate_incident(data)
 
     if error:
-        return error_response(error, 400)
 
-    # Generate the demonstration analysis
+        return error_response(
+            error,
+            400
+        )
 
-    analysis = generate_analysis(incident)
+    try:
 
-    # Return the structured result
+        result = analyze_incident(incident)
+
+    except AnalysisRefused:
+
+        return error_response(
+            "AI could not provide an analysis for "
+            "this incident. Consider appropriate "
+            "human or professional assistance.",
+            422
+        )
+
+    except Exception as error:
+
+        app.logger.error(
+            "Incident analysis failed: %s",
+            type(error).__name__
+        )
+
+        return error_response(
+            "An unexpected analysis error occurred.",
+            500
+        )
 
     return jsonify({
+
         "status": "success",
-        "mode": "backend-rules",
+
+        "mode": result["mode"],
+
+        "model": result["model"],
+
+        "warning": result["warning"],
+
+        "processing_ms": result["processing_ms"],
+
         "instance": INSTANCE_NAME,
+
         "timestamp": datetime.now(
             timezone.utc
         ).isoformat(),
-        "analysis": analysis
+
+        "analysis": result["analysis"]
     })
+
 
 
 # ==========================================

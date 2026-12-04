@@ -7,6 +7,93 @@
 
 const STORAGE_KEY = "resolveai_incidents_v1";
 const THEME_KEY = "resolveai_theme";
+// Backend API configuration
+
+const API_BASE =
+    window.location.protocol === "file:" ||
+    window.location.port === "5500"
+        ? "http://127.0.0.1:5000"
+        : window.location.origin;
+        // Request intelligent analysis from Flask backend
+
+async function requestBackendAnalysis(incident) {
+
+    const response = await fetch(
+        API_BASE + "/api/analyze",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(incident),
+
+            signal: AbortSignal.timeout(45000)
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            "Backend request failed: " + response.status
+        );
+    }
+
+    let result;
+
+try {
+    result = await response.json();
+} catch (error) {
+    throw new Error(
+        "The server returned an unexpected response."
+    );
+}
+
+    if (!result.analysis) {
+        throw new Error("Invalid analysis response.");
+    }
+
+    return result;
+}
+// Handle incident form submission
+// Control the AI loading interface
+
+let previousAnalysisVisible = false;
+
+function setAILoading(isLoading) {
+
+    const loadingPanel =
+        document.getElementById("ai-loading");
+
+    const emptyPanel =
+        document.getElementById("empty-analysis");
+
+    const resultPanel =
+        document.getElementById("analysis-result");
+
+    const analyzeButton =
+        document.getElementById("analyze-button");
+
+    loadingPanel.hidden = !isLoading;
+
+    if (isLoading) {
+
+        previousAnalysisVisible = !resultPanel.hidden;
+
+        emptyPanel.hidden = true;
+        resultPanel.hidden = true;
+
+        analyzeButton.textContent = "Analyzing...";
+
+    } else {
+
+        resultPanel.hidden = !previousAnalysisVisible;
+
+        emptyPanel.hidden = previousAnalysisVisible;
+
+        analyzeButton.textContent = "Analyze Incident";
+    }
+}
 
 // Connect JavaScript to HTML elements
 
@@ -153,7 +240,7 @@ function generateAnalysis(incident) {
 
 // Handle incident form submission
 
-form.addEventListener("submit", function (event) {
+form.addEventListener("submit", async function (event) {
 
     // Prevent the browser from refreshing automatically
 
@@ -203,7 +290,56 @@ form.addEventListener("submit", function (event) {
 
     // Generate the demonstration analysis
 
+    // Request AI-powered analysis from the backend
+
+const submitButton = form.querySelector(
+    'button[type="submit"]'
+);
+
+if (submitButton) {
+    submitButton.disabled = true;
+}
+
+formStatus.textContent =
+    "ResolveAI is analyzing your incident. Please wait...";
+
+setAILoading(true);
+
+try {
+
+    const result = await requestBackendAnalysis(incident);
+
+    incident.analysis = result.analysis;
+    incident.analysisMode = result.mode;
+    incident.aiModel = result.model;
+    incident.processingMs = result.processing_ms;
+    incident.backendInstance = result.instance;
+    incident.analysisWarning = result.warning || null;
+
+    console.log("Backend analysis:", result.mode);
+
+} catch (error) {
+
+    console.error("Backend connection failed:", error);
+
+    // Local fallback for application resilience
+
     incident.analysis = generateAnalysis(incident);
+    incident.analysisMode = "frontend-rules";
+    incident.aiModel = null;
+    incident.processingMs = null;
+    incident.backendInstance = null;
+    incident.analysisWarning =
+        "Backend unavailable. Local demonstration used.";
+
+} finally {
+
+    setAILoading(false);
+
+    if (submitButton) {
+        submitButton.disabled = false;
+    }
+}
 
     // Add the new incident to the beginning of the list
 
@@ -220,9 +356,31 @@ form.addEventListener("submit", function (event) {
 
     form.reset();
 
-    formStatus.textContent = saved
-        ? "Incident saved successfully in this browser."
-        : "Incident added for this session only. Browser storage is unavailable.";
+    if (!saved) {
+
+    formStatus.textContent =
+        "Incident analyzed, but browser storage is unavailable.";
+
+} else if (incident.analysisMode === "frontend-rules") {
+
+    formStatus.textContent =
+        "Backend unavailable. Local demonstration saved.";
+
+} else if (incident.analysisMode === "backend-rules") {
+
+    formStatus.textContent =
+        "AI unavailable. Backend rule-based analysis saved.";
+
+} else if (incident.aiModel && !incident.analysisWarning) {
+
+    formStatus.textContent =
+        "AI analysis completed using " + incident.aiModel;
+
+} else {
+
+    formStatus.textContent =
+        "Backend analysis completed and saved.";
+}
 
     document.getElementById("analysis-panel")
         .scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -232,23 +390,205 @@ form.addEventListener("submit", function (event) {
 
 function displayAnalysis(incident) {
 
+    const analysis = incident.analysis;
+
+    const modeElement =
+        document.getElementById("analysis-mode");
+
+    modeElement.classList.remove(
+        "ai-active",
+        "ai-fallback"
+    );
+
+    if (incident.analysisMode === "openai") {
+
+        modeElement.textContent =
+            "AI-generated analysis | OpenAI";
+
+        modeElement.classList.add("ai-active");
+
+    } else if (incident.analysisMode === "backend-rules") {
+
+        modeElement.textContent =
+            "Rule-based demonstration — not AI-generated";
+
+        modeElement.classList.add("ai-fallback");
+
+    } else {
+
+        modeElement.textContent =
+            "Local demonstration review";
+    }
+
     document.getElementById("empty-analysis").hidden = true;
+    document.getElementById("ai-loading").hidden = true;
     document.getElementById("analysis-result").hidden = false;
 
     document.getElementById("result-summary").textContent =
-        incident.analysis.summary;
+        analysis.summary;
 
     document.getElementById("result-reaction").textContent =
-        incident.analysis.reaction;
+        analysis.reaction;
 
     document.getElementById("result-cause").textContent =
-        incident.analysis.cause;
+        analysis.cause;
 
     document.getElementById("result-recommendation").textContent =
-        incident.analysis.recommendation;
+        analysis.recommendation;
 
     document.getElementById("result-prevention").textContent =
-        incident.analysis.prevention;
+        analysis.prevention;
+
+    const actionList =
+        document.getElementById("result-action-plan");
+
+    actionList.replaceChildren();
+
+    const actionPlan = Array.isArray(analysis.action_plan)
+        ? analysis.action_plan
+        : [];
+
+    const steps = actionPlan.length > 0
+        ? actionPlan
+        : ["No action plan was recorded for this incident."];
+
+    steps.forEach(function (step) {
+
+        const item = document.createElement("li");
+        item.textContent = step;
+        actionList.appendChild(item);
+    });
+
+    document.getElementById("result-model").textContent =
+        incident.analysisMode === "openai"
+            ? (incident.aiModel || "OpenAI")
+            : "Rule-based demonstration";
+
+    document.getElementById("result-processing-time").textContent =
+        typeof incident.processingMs === "number"
+            ? (incident.processingMs / 1000).toFixed(2) + " seconds"
+            : "Not recorded";
+
+    document.getElementById("result-instance").textContent =
+        incident.backendInstance || "Not recorded";
+
+    const warningElement =
+        document.getElementById("analysis-warning");
+
+    warningElement.hidden = !incident.analysisWarning;
+    warningElement.textContent = incident.analysisWarning || "";
+}
+
+// Check whether the Flask backend is reachable.
+
+async function checkBackend() {
+
+    const statusElement =
+        document.getElementById("backend-status");
+
+    if (!statusElement) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/api/health",
+            {
+                cache: "no-store",
+                signal: AbortSignal.timeout(5000)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Backend unavailable.");
+        }
+
+        const health = await response.json();
+
+        statusElement.textContent =
+            "Backend online | Version " + health.version;
+
+        statusElement.style.color = "var(--success)";
+
+    } catch (error) {
+
+        statusElement.textContent = "Backend offline";
+        statusElement.style.color = "var(--danger)";
+    }
+}
+
+// Check whether OpenAI analysis is configured.
+
+async function checkAIConfiguration() {
+
+    const statusElement =
+        document.getElementById("ai-service-status");
+
+    if (!statusElement) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/api/info",
+            {
+                cache: "no-store",
+                signal: AbortSignal.timeout(5000)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Configuration unavailable.");
+        }
+
+        const info = await response.json();
+
+        if (info.ai_enabled) {
+
+            statusElement.textContent =
+                "AI configured | " + info.ai_model;
+
+            statusElement.style.color = "var(--success)";
+
+        } else {
+
+            statusElement.textContent =
+                "Demonstration mode | AI not enabled";
+
+            statusElement.style.color = "var(--muted)";
+        }
+
+        const modeElement =
+            document.getElementById("analysis-mode");
+
+        const resultPanel =
+            document.getElementById("analysis-result");
+
+        const loadingPanel =
+            document.getElementById("ai-loading");
+
+        if (
+            modeElement &&
+            resultPanel &&
+            loadingPanel &&
+            resultPanel.hidden &&
+            loadingPanel.hidden
+        ) {
+
+            modeElement.textContent = info.ai_enabled
+                ? "OpenAI analysis configured"
+                : "Rule-based demonstration mode";
+        }
+
+    } catch (error) {
+
+        statusElement.textContent =
+            "AI configuration unavailable";
+
+        statusElement.style.color = "var(--danger)";
+    }
 }
 
 // Update dashboard statistics
@@ -266,6 +606,11 @@ function updateStatistics() {
     document.getElementById("high-severity").textContent =
         incidents.filter(function (incident) {
             return incident.severity === "High";
+        }).length;
+
+    document.getElementById("ai-analyzed-incidents").textContent =
+        incidents.filter(function (incident) {
+            return incident.analysisMode === "openai";
         }).length;
 }
 
@@ -480,6 +825,9 @@ try {
 // Initialize the application
 
 renderDashboard();
+
+checkBackend();
+checkAIConfiguration();
 
 if (incidents.length > 0) {
     displayAnalysis(incidents[0]);
