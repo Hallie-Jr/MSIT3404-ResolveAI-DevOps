@@ -24,6 +24,8 @@ from ai_engine import (
     AnalysisRefused
 )
 
+from incident_routes import register_incident_routes
+
 
 # Create the Flask application
 
@@ -32,7 +34,7 @@ app = Flask(__name__)
 
 # Application configuration
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "3.0.0"
 
 INSTANCE_NAME = socket.gethostname()
 
@@ -195,7 +197,8 @@ def info():
             else None
         ),
 
-        "database_enabled": False,
+        "database_enabled": True,
+        "database_engine": "PostgreSQL",
 
         "instance": INSTANCE_NAME,
 
@@ -204,7 +207,15 @@ def info():
             "GET /image",
             "GET /api/health",
             "GET /api/info",
-            "POST /api/analyze"
+            "POST /api/analyze",
+            "GET /api/database/health",
+            "GET /api/incidents",
+            "POST /api/incidents",
+            "GET /api/incidents/{id}",
+            "PUT /api/incidents/{id}",
+            "PATCH /api/incidents/{id}",
+            "DELETE /api/incidents/{id}",
+            "GET /api/incidents/export.csv"
         ]
     })
 
@@ -311,6 +322,15 @@ def method_not_allowed(error):
         "This HTTP method is not allowed.",
         405
     )
+
+
+register_incident_routes(
+    app,
+    validate_incident,
+    error_response,
+    ALLOWED_CATEGORIES,
+    ALLOWED_SEVERITIES
+)
 
 
 # ==========================================

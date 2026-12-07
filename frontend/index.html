@@ -118,7 +118,29 @@
                 <h2 id="ai-analyzed-incidents">0</h2>
                 <small>Generated using OpenAI</small>
             </article>
+<article class="stat-card">
 
+    <span class="stat-icon green">05</span>
+
+    <p>Resolved Incidents</p>
+
+    <h2 id="resolved-incidents">0</h2>
+
+    <small>Successfully marked as resolved</small>
+
+</article>
+
+<article class="stat-card">
+
+    <span class="stat-icon purple">06</span>
+
+    <p>Unresolved Incidents</p>
+
+    <h2 id="open-incidents">0</h2>
+
+    <small>Open or currently under review</small>
+
+</article>
         </section>
 
         <!-- Incident reporting and analysis -->
@@ -128,7 +150,7 @@
 
                 <span class="section-label">INCIDENT REPORTING</span>
 
-                <h2>Report a New Incident</h2>
+                <h2 id="form-heading">Report a New Incident</h2>
 
 <p class="muted">
     Describe your experience clearly. ResolveAI may
@@ -228,7 +250,12 @@
                     <button type="reset" class="secondary-button">
                         Clear Form
                     </button>
-
+<button id="cancel-edit"
+        type="button"
+        class="secondary-button"
+        disabled>
+    Cancel Edit
+</button>
                     <p id="form-status"
                        role="status"
                        aria-live="polite"></p>
@@ -375,32 +402,50 @@
         </div>
 
         <!-- Incident history -->
-        <section class="panel full-panel" id="history">
-
-            <div class="section-header">
-
-                <div>
-                    <span class="section-label">RECORDS</span>
-                    <h2>Incident History</h2>
-                </div>
-
-                <button id="clear-history"
-                        class="danger-button"
-                        type="button">
-                    Clear History
-                </button>
-
-            </div>
-
-            <p class="muted">
-                Incidents are currently stored in this browser only.
-                Use fictional examples during development.
-            </p>
-
-            <div id="incident-list"></div>
-
-        </section>
-
+       <section class="panel full-panel" id="history">
+    <div class="section-header">
+        <div>
+            <span class="section-label">CENTRALIZED RECORDS</span>
+            <h2>Incident Management Center</h2>
+        </div>
+        <div class="record-actions">
+            <button id="refresh-history" type="button" class="secondary-button">Refresh</button>
+            <button id="export-csv" type="button" class="secondary-button">Export CSV</button>
+        </div>
+    </div>
+    <p class="muted">Records are stored in PostgreSQL. Use fictional examples only.</p>
+    <div class="record-filters">
+        <div><label for="search-incidents">Search</label>
+            <input id="search-incidents" maxlength="200" placeholder="Title, ID, description or notes"></div>
+        <div><label for="filter-category">Category</label>
+            <select id="filter-category">
+                <option value="">All categories</option>
+                <option>Workplace</option><option>Academic</option><option>Communication</option>
+                <option>Relationship</option><option>Personal</option><option>Technical</option><option>Other</option>
+            </select></div>
+        <div><label for="filter-severity">Severity</label>
+            <select id="filter-severity"><option value="">All severities</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+        <div><label for="filter-status">Status</label>
+            <select id="filter-status"><option value="">All statuses</option><option>Open</option><option>In Review</option><option>Resolved</option></select></div>
+    </div>
+    <div class="record-actions">
+        <button id="search-button" type="button" class="secondary-button">Apply filters</button>
+        <button id="reset-filters" type="button" class="secondary-button">Reset filters</button>
+    </div>
+    <p id="history-status" role="status" class="muted">Loading records...</p>
+    <div id="incident-list"></div>
+    <details class="legacy-panel">
+        <summary>Previous browser records (Phases 2–4)</summary>
+        <p id="legacy-count" class="muted"></p>
+        <button id="export-legacy" type="button" class="secondary-button">Back up legacy JSON</button>
+        <div id="legacy-list"></div>
+    </details>
+</section>
+<p id="database-status"
+   class="muted"
+   role="status">
+    Checking PostgreSQL connection...
+</p>
         <!-- Analytics -->
         <section class="panel full-panel" id="analytics">
 
@@ -431,14 +476,16 @@
             </p>
 
             <div class="technology-tags">
-                <span>HTML</span>
-                <span>CSS</span>
-                <span>JavaScript</span>
-                <span>Flask - Planned</span>
-                <span>Docker - Planned</span>
-                <span>Kubernetes - Planned</span>
-                <span>AI - Planned</span>
-            </div>
+    <span>HTML5</span>
+    <span>CSS3</span>
+    <span>JavaScript</span>
+    <span>Python</span>
+    <span>Flask</span>
+    <span>OpenAI</span>
+    <span>PostgreSQL</span>
+    <span>Docker</span>
+    <span>Kubernetes - Planned</span>
+</div>
 
         </section>
 

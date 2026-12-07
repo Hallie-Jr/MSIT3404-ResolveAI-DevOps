@@ -101,3 +101,123 @@ Run the following command inside the backend directory:
 
 AI-related tests use simulated API responses and do not
 require paid AI access.
+## Phase 5: PostgreSQL Integration and Centralized Incident Management
+
+### 5.1 Objective
+
+The objective of this phase was to extend ResolveAI into a database-driven incident management system capable of maintaining persistent incident records, structured artificial intelligence responses, resolution statuses, and historical information.
+
+### 5.2 Database Architecture
+
+PostgreSQL was selected as the relational database management system because of its support for structured data, transactions, integrity constraints, indexing, and JSONB storage.
+
+The database was deployed using an official PostgreSQL Docker image and a persistent named volume. This configuration separates application data from the database container's writable filesystem and supports data persistence across application and container restarts.
+
+### 5.3 Database Schema
+
+A centralized incident table was designed to accommodate incident descriptions, user reactions, reported contributing factors, AI-generated recommendations, analysis metadata, resolution statuses, and resolution notes.
+
+Universally unique identifiers were implemented as primary keys to support incident identification within a distributed application architecture. Database constraints were introduced to maintain valid incident categories, severity levels, and resolution statuses.
+
+### 5.4 REST API and CRUD Operations
+
+The Flask backend was extended with dedicated REST API endpoints supporting incident creation, retrieval, modification, and deletion.
+
+Additional endpoints were implemented for keyword-based searching, category and severity filtering, resolution status management, and CSV report generation.
+
+Parameterized SQL queries were used to reduce SQL injection risks and maintain separation between database commands and user-supplied information.
+
+### 5.5 Artificial Intelligence Integration
+
+The existing OpenAI-powered analysis engine was preserved and integrated with the database persistence layer. Incident analyses are stored in PostgreSQL using JSONB, together with their associated model information, processing duration, and analysis mode.
+
+When incident descriptions are modified, the application regenerates the analysis to maintain consistency between reported information and recommendations.
+
+### 5.6 Frontend Enhancement
+
+The frontend was upgraded to provide a centralized incident management dashboard supporting incident searches, filtering, editing, deletion, resolution tracking, and report exports.
+
+Dashboard analytics were extended to distinguish resolved and unresolved incidents while retaining previous AI analysis and severity statistics.
+
+### 5.7 Reliability and Database Monitoring
+
+A dedicated database health-check endpoint was introduced to distinguish backend service availability from database connectivity.
+
+Database failure and recovery tests are conducted to evaluate application behavior when PostgreSQL is unavailable and to demonstrate the persistence of previously saved records.
+
+### 5.8 Automated Testing
+
+A separate PostgreSQL testing database was introduced to isolate automated testing from application records.
+
+The testing suite evaluates CRUD functionality, database connectivity, record identification, filtering, resolution management, CSV export, and error handling. Artificial intelligence requests are disabled or mocked during these tests to prevent unnecessary external API charges.
+
+### 5.9 Security and Limitations
+
+Database credentials are maintained using private environment configuration files and excluded from public Git repositories and Docker build contexts.
+
+The current implementation is intended for academic demonstration rather than production deployment. Additional authentication, authorization, encrypted database communication, database backups, concurrency controls, and high-availability mechanisms would be required for a production-grade incident management platform.
+
+### 5.10 Conclusion
+
+This phase establishes centralized persistent storage within the ResolveAI architecture. The integration prepares the application for multi-replica Kubernetes deployments by allowing backend instances to communicate with a shared database instead of maintaining independent incident records.
+## PostgreSQL Database Integration
+
+ResolveAI implements centralized persistent storage
+using PostgreSQL and Psycopg 3.
+
+### Incident Management Capabilities
+
+- Universally unique incident identifiers (UUIDs)
+- Persistent AI analysis records
+- Create, Read, Update and Delete operations
+- Keyword-based incident search
+- Category, severity and status filtering
+- Resolution status management
+- Resolution notes
+- CSV report export
+- Database health monitoring
+- Automated database integration testing
+
+### Database Architecture
+
+The application uses a shared PostgreSQL database
+to support consistent incident records across
+multiple backend application instances.
+
+Structured AI responses are stored using PostgreSQL JSONB.
+
+### Local Database Configuration
+
+PostgreSQL runs in a Docker container using a
+persistent named volume.
+
+Private database credentials are stored in local
+environment configuration files.
+
+Configure the following backend environment variables:
+
+- DB_HOST
+- DB_PORT
+- DB_NAME
+- DB_USER
+- DB_PASSWORD
+
+Initialize the database from the backend directory:
+
+    python database.py
+
+### Database Testing
+
+Database integration tests use a separate testing
+database named resolveai_test.
+
+Real AI requests are disabled during database testing.
+
+### Current Limitations
+
+ResolveAI is an academic demonstration application.
+Authentication, authorization, production-grade database
+security and database high availability are not yet
+implemented.
+
+Use fictional or anonymized incident data only.
