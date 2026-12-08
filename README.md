@@ -366,3 +366,17 @@ Then open `http://127.0.0.1:8080`.
 ## Current Limitations
 
 ResolveAI is an academic demonstration application. Authentication, authorization, production-grade secret management, encrypted database communication, automated backups, and high-availability database failover are outside the current scope. Use fictional or anonymized incident information only.
+
+## Public Deployment with Render
+
+The repository includes [render.yaml](./render.yaml), a Render Blueprint that connects the published Docker Hub frontend and backend images to a managed PostgreSQL database. The backend is configured with AI disabled by default for a safe public demonstration; an OpenAI API key can be added privately in the Render dashboard if AI analysis is enabled.
+
+To publish the project:
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect the GitHub repository `Hallie-Jr/MSIT3404-ResolveAI-DevOps`.
+3. Select the `main` branch and apply the Blueprint from `render.yaml`.
+4. Wait for the `resolveai-db`, `backend`, and `frontend` services to become healthy.
+5. Share the generated frontend `onrender.com` URL. It is the public application link; the backend remains connected privately through the `backend` service name.
+
+Render deployment requires a Render account and may require selecting a paid PostgreSQL plan if the free database plan is unavailable in the account or region.

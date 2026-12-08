@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: backend
+    runtime: image
+    plan: free
+    image:
+      url: docker.io/jabolee/resolveai-backend:4.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: RESOLVEAI_AI_ENABLED
+        value: "false"
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: DB_HOST
+        fromDatabase:
+          name: resolveai-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: resolveai-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: resolveai-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: resolveai-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: resolveai-db
+          property: password
+
+  - type: web
+    name: frontend
+    runtime: image
+    plan: free
+    image:
+      url: docker.io/jabolee/resolveai-frontend:4.0.0
+    healthCheckPath: /health
+
+databases:
+  - name: resolveai-db
+    plan: free
+    databaseName: resolveai
+    user: resolveai
