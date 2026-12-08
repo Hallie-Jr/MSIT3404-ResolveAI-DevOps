@@ -1,0 +1,106 @@
+# ==========================================
+# ResolveAI Flask Backend Deployment
+# ==========================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+
+  name: backend
+
+  namespace: resolveai
+
+  labels:
+    app: backend
+
+spec:
+
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: backend
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+
+    metadata:
+
+      labels:
+        app: backend
+        tier: application
+
+    spec:
+
+      containers:
+
+        - name: resolveai-backend
+
+          image: jabolee/resolveai-backend:4.0.0
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 5000
+              name: http
+
+          envFrom:
+
+            - secretRef:
+                name: backend-secret
+
+          env:
+
+            - name: HOST
+              value: "0.0.0.0"
+
+            - name: DB_HOST
+              value: postgres
+
+            - name: DB_PORT
+              value: "5432"
+
+          resources:
+
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+              memory: "512Mi"
+
+          startupProbe:
+
+            httpGet:
+              path: /api/health
+              port: 5000
+
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+
+          readinessProbe:
+
+            httpGet:
+              path: /api/database/health
+              port: 5000
+
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 3
+
+          livenessProbe:
+
+            httpGet:
+              path: /api/health
+              port: 5000
+
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

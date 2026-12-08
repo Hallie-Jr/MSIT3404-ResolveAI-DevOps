@@ -1,0 +1,48 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: resolveai-schema-init
+  namespace: resolveai
+
+spec:
+
+  backoffLimit: 3
+
+  activeDeadlineSeconds: 300
+
+  template:
+
+    metadata:
+      labels:
+        app: schema-init
+
+    spec:
+
+      restartPolicy: Never
+
+      containers:
+
+        - name: schema-init
+
+          image: jabolee/resolveai-backend:4.0.0
+
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python
+            - database.py
+
+          envFrom:
+            - secretRef:
+                name: backend-secret
+
+          env:
+            - name: DB_HOST
+              value: postgres
+
+            - name: DB_PORT
+              value: "5432"
+
+            - name: RESOLVEAI_AI_ENABLED
+              value: "false"
