@@ -33,11 +33,11 @@ for improved problem resolution.
 - Docker and Docker Hub
 - Kubernetes and Minikube
 - Git and GitHub
-- OpenAI API (planned)
+- OpenAI Responses API with rule-based fallback
 
 ## Project Status
 
-Development environment initialization.
+Completed academic implementation. ResolveAI includes a functional frontend, Flask backend, PostgreSQL persistence, Docker Compose orchestration, Docker Hub images, and a Kubernetes/Minikube deployment with service discovery and horizontal replicas.
 
 ## Architecture
 
@@ -241,10 +241,10 @@ Create private `backend/.env` and `backend/.env.postgres` files using their corr
 
 Configure matching database passwords in both files. OpenAI integration is optional and can be disabled for demonstration purposes.
 
-Set the Docker Hub username in PowerShell:
+The published Docker Hub images use the `jabolee` account:
 
 ```powershell
-$env:DOCKERHUB_USERNAME = "your-dockerhub-username"
+$env:DOCKERHUB_USERNAME = "jabolee"
 ```
 
 ### Persistent Storage
@@ -298,8 +298,8 @@ http://127.0.0.1:8080
 
 The frontend and backend application images are published separately using `latest` and versioned release tags.
 
-- Frontend: `your-dockerhub-username/resolveai-frontend:4.0.0`
-- Backend: `your-dockerhub-username/resolveai-backend:4.0.0`
+- Frontend: `jabolee/resolveai-frontend:4.0.0`
+- Backend: `jabolee/resolveai-backend:4.0.0`
 
 ### Security
 
@@ -309,13 +309,60 @@ Only the frontend web port is published by the Compose configuration.
 
 ResolveAI is an academic demonstration application and does not currently implement production-grade authentication or authorization.
 
-### Deployment Roadmap
+### Completed Deployment Scope
 
 - Frontend development
 - Flask REST API development
-- OpenAI integration
+- OpenAI integration with rule-based fallback
 - PostgreSQL persistence
 - Docker containerization
 - Docker Hub publication
 - Docker Compose orchestration
-- Kubernetes and Minikube deployment — next phase
+- Kubernetes and Minikube deployment
+
+## Kubernetes Deployment
+
+The Kubernetes deployment is complete in the `resolveai` namespace:
+
+- PostgreSQL Deployment with persistent storage and a ClusterIP Service.
+- Backend Deployment with three replicas and a ClusterIP Service named `backend`.
+- Frontend Deployment with four replicas and a NodePort Service named `frontend`.
+- Nginx forwards `/api`, `/image`, and `/static/` requests to `http://backend:5000` through Kubernetes service discovery.
+- Startup, readiness, and liveness probes verify application and database availability.
+- Schema initialization runs as a Kubernetes Job using the backend image.
+
+Apply the Kubernetes resources:
+
+```powershell
+kubectl apply -f kubernetes/postgres.yaml
+kubectl apply -f kubernetes/schema-init.yaml
+kubectl apply -f kubernetes/backend.yaml
+kubectl apply -f kubernetes/node.yaml
+kubectl apply -f kubernetes/services.yaml
+```
+
+Check the deployment:
+
+```powershell
+kubectl get pods,services -n resolveai
+```
+
+For local access through port forwarding:
+
+```powershell
+kubectl port-forward -n resolveai service/frontend 8080:80
+```
+
+Then open `http://127.0.0.1:8080`.
+
+## Validation Results
+
+- Docker Compose frontend, backend, and PostgreSQL services reached healthy status.
+- Frontend, backend, and database health endpoints returned HTTP 200.
+- Kubernetes backend service discovery was verified from a frontend pod using `http://backend:5000/api/health`.
+- Thirty repeated health requests were distributed across all three backend replicas.
+- The backend test suite completed successfully with 17 tests passing.
+
+## Current Limitations
+
+ResolveAI is an academic demonstration application. Authentication, authorization, production-grade secret management, encrypted database communication, automated backups, and high-availability database failover are outside the current scope. Use fictional or anonymized incident information only.
