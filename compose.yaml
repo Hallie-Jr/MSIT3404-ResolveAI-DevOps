@@ -1,0 +1,150 @@
+# ==========================================
+# ResolveAI Multi-Container Deployment
+# MSIT 3404 - DevOps Project
+# ==========================================
+
+name: resolveai
+
+services:
+
+  # ========================================
+  # POSTGRESQL DATABASE
+  # ========================================
+
+  postgres:
+    image: postgres:16
+
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env.postgres
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    networks:
+      - resolveai-net
+
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -h
+        - 127.0.0.1
+        - -U
+        - resolveai
+        - -d
+        - resolveai
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+
+  # ========================================
+  # FLASK BACKEND
+  # ========================================
+
+  backend:
+
+    container_name: resolveai-backend
+
+    image: ${DOCKERHUB_USERNAME:-jabolee}/resolveai-backend:4.0.0
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env
+
+    environment:
+      HOST: "0.0.0.0"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+
+    expose:
+      - "5000"
+
+    networks:
+      - resolveai-net
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=3).close(); urllib.request.urlopen('http://127.0.0.1:5000/api/database/health', timeout=8).close()"
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 20s
+
+
+  # ========================================
+  # NGINX FRONTEND
+  # ========================================
+
+  frontend:
+
+    container_name: resolveai-frontend
+
+    image: ${DOCKERHUB_USERNAME:-jabolee}/resolveai-frontend:4.0.0
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    networks:
+      - resolveai-net
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+
+# ==========================================
+# SHARED DOCKER NETWORK
+# ==========================================
+
+networks:
+
+  resolveai-net:
+    driver: bridge
+
+
+# ==========================================
+# EXISTING PERSISTENT DATABASE STORAGE
+# ==========================================
+
+volumes:
+
+  postgres-data:
+
+    external: true
+
+    name: resolveai-postgres-data

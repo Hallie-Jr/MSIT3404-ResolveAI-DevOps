@@ -221,3 +221,101 @@ security and database high availability are not yet
 implemented.
 
 Use fictional or anonymized incident data only.
+## Docker Containerization and Deployment
+
+ResolveAI implements a containerized multi-tier architecture consisting of an Nginx frontend, Python Flask backend, and PostgreSQL database.
+
+### Container Architecture
+
+| Service | Technology | Internal Port |
+|---|---|---|
+| Frontend | Nginx, HTML, CSS, JavaScript | 80 |
+| Backend | Python 3.10, Flask, OpenAI | 5000 |
+| Database | PostgreSQL 16 | 5432 |
+
+The frontend implements an Nginx reverse proxy to forward REST API requests to the backend service. The backend communicates with PostgreSQL through a shared container network.
+
+### Configuration
+
+Create private `backend/.env` and `backend/.env.postgres` files using their corresponding example templates.
+
+Configure matching database passwords in both files. OpenAI integration is optional and can be disabled for demonstration purposes.
+
+Set the Docker Hub username in PowerShell:
+
+```powershell
+$env:DOCKERHUB_USERNAME = "your-dockerhub-username"
+```
+
+### Persistent Storage
+
+Create the required external database volume if it does not already exist:
+
+```powershell
+docker volume create resolveai-postgres-data
+```
+
+Never run two PostgreSQL server containers against the same data volume simultaneously.
+
+### Deployment
+
+Start PostgreSQL:
+
+```powershell
+docker compose up -d postgres
+```
+
+Confirm that PostgreSQL is accepting connections:
+
+```powershell
+docker compose exec postgres pg_isready -U resolveai -d resolveai
+```
+
+Initialize the database schema:
+
+```powershell
+docker compose run --rm --no-deps backend python database.py
+```
+
+Start the complete application:
+
+```powershell
+docker compose up -d
+```
+
+Access ResolveAI at:
+
+http://127.0.0.1:8080
+
+### Health Monitoring
+
+- Frontend: `/health`
+- Backend: `/api/health`
+- Database: `/api/database/health`
+- Application configuration: `/api/info`
+
+### Docker Hub
+
+The frontend and backend application images are published separately using `latest` and versioned release tags.
+
+- Frontend: `your-dockerhub-username/resolveai-frontend:4.0.0`
+- Backend: `your-dockerhub-username/resolveai-backend:4.0.0`
+
+### Security
+
+API keys and database credentials are excluded from Git repositories and Docker build contexts. Private configuration is injected at runtime.
+
+Only the frontend web port is published by the Compose configuration.
+
+ResolveAI is an academic demonstration application and does not currently implement production-grade authentication or authorization.
+
+### Deployment Roadmap
+
+- Frontend development
+- Flask REST API development
+- OpenAI integration
+- PostgreSQL persistence
+- Docker containerization
+- Docker Hub publication
+- Docker Compose orchestration
+- Kubernetes and Minikube deployment — next phase
